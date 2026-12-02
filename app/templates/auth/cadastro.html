@@ -1,0 +1,39 @@
+{% extends "base_publico.html" %}
+{% from "components/forms.html" import field, error_summary %}
+{% block title %}Criar conta{% endblock %}
+{% block content %}
+<div class="public-card public-card-wide">
+  <h1>Criar conta</h1>
+  <p class="text-muted-app">Seu nome e avatar aparecem para as pessoas dos seus rachas. Seu e-mail não é mostrado a ninguém.</p>
+  {{ error_summary(form) }}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row">
+      <div class="col-md-6">{{ field(form.name, autocomplete="name", autofocus=not form.errors) }}</div>
+      <div class="col-md-6">{{ field(form.email, autocomplete="email") }}</div>
+      <div class="col-md-6">{{ field(form.password, autocomplete="new-password", help="De 8 a 128 caracteres. Frases longas são ótimas senhas.") }}</div>
+      <div class="col-md-6">{{ field(form.confirm, autocomplete="new-password") }}</div>
+    </div>
+
+    <fieldset class="avatar-picker mb-4" {% if form.avatar_id.errors %}aria-describedby="avatar-erro"{% endif %}>
+      <legend class="form-label">{{ form.avatar_id.label.text }}</legend>
+      <div class="avatar-grid">
+        {% for opcao in form.avatar_id %}
+          <div class="avatar-option">
+            {{ opcao(class_="avatar-radio") }}
+            <label for="{{ opcao.id }}">
+              <img src="{{ url_for('static', filename=avatar_file(opcao.data)) }}" alt="" width="56" height="56">
+              <span class="visually-hidden">{{ opcao.label.text }}</span>
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+      {% if form.avatar_id.errors %}<div id="avatar-erro" class="text-danger-app small mt-2">{{ form.avatar_id.errors|join(" ") }}</div>{% endif %}
+    </fieldset>
+
+    <p class="small text-muted-app">Usamos seus dados só para identificar você nos rachas e permitir o login. Senhas são guardadas apenas de forma cifrada (hash).</p>
+    <button class="btn btn-primary btn-lg w-100" type="submit">Criar conta</button>
+  </form>
+  <p class="mt-4 mb-0 text-center">Já tem conta? <a href="{{ url_for('auth.entrar') }}">Entrar</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+/* RachaApp Web — base (tipografia, foco, utilitários)
+   Regras gerais que valem para todas as páginas.
+   Ordem de carregamento: CSS_FILES em app/ui_config.py. Guia: docs/guia.md. */
+
+body { font-family: var(--font); font-size: 15px; line-height: 1.6; background: var(--canvas); color: var(--text); }
+h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.text-muted-app { color: var(--text-muted); }
+.text-danger-app { color: var(--debit); }
+.eyebrow { margin: 0 0 .15rem; color: var(--primary); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 2000; padding: .5rem 1rem; border-radius: var(--radius-sm); background: var(--primary); color: var(--on-primary); }
+.skip-link:focus { top: 1rem; }
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--text); font-size: 1.15rem; font-weight: 700; text-decoration: none; }
+.brand-inverse { color: var(--on-primary); }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RachaApp">
+<rect width="64" height="64" rx="16" fill="#454E78"/>
+<circle cx="32" cy="32" r="18" fill="#FFFFFF"/>
+<path d="M32 32V14a18 18 0 0 1 15.6 27z" fill="#F2A27E"/>
+<path d="M32 32l15.6 9A18 18 0 0 1 16.4 41z" fill="#DFF3EE"/>
+<path d="M32 14v18M32 32l15.6 9M32 32l-15.6 9" stroke="#454E78" stroke-width="3" stroke-linecap="round"/>
+</svg>

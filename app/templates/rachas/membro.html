@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import avatar, money, saldo_label, empty_state with context %}
+{% block title %}{{ pessoa.name }} · {{ racha.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="d-flex align-items-center gap-3">
+    {{ avatar(pessoa, "lg") }}
+    <div>
+      <p class="eyebrow"><a href="{{ url_for('rachas.detalhe', racha_id=racha.id, aba='saldos') }}">{{ racha.name }} · Saldos</a></p>
+      <h1>{{ pessoa.name }}{% if pessoa.id == current_user.id %} (você){% endif %}</h1>
+      <p class="mb-0">{{ money(saldo.balance_cents) }} {{ saldo_label(saldo.balance_cents) }}</p>
+    </div>
+  </div>
+</div>
+
+<section class="panel" aria-labelledby="titulo-resumo">
+  <h2 id="titulo-resumo" class="visually-hidden">Resumo de valores</h2>
+  <dl class="membro-resumo">
+    <div><dt>Pagou</dt><dd>{{ saldo.paid_cents|brl }}</dd></div>
+    <div><dt>Consumiu</dt><dd>{{ saldo.consumed_cents|brl }}</dd></div>
+    <div><dt>Acertos enviados</dt><dd>{{ saldo.sent_cents|brl }}</dd></div>
+    <div><dt>Acertos recebidos</dt><dd>{{ saldo.received_cents|brl }}</dd></div>
+  </dl>
+</section>
+
+{% if valor_receber > 0 %}
+<section class="panel confirmar-panel" aria-labelledby="titulo-confirmar">
+  <h2 id="titulo-confirmar">Confirmar recebimento</h2>
+  <p>
+    Você tem a receber e {{ pessoa.first_name }} tem a pagar neste racha.
+    Se {{ pessoa.first_name }} já te pagou <strong>{{ valor_receber|brl }}</strong> por fora (Pix, dinheiro…), registre aqui.
+  </p>
+  <form method="post" action="{{ url_for('settlements.confirmar', racha_id=racha.id) }}">
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="debtor_user_id" value="{{ pessoa.id }}">
+    <button class="btn btn-primary" type="submit">
+      <i class="bi bi-check2-circle" aria-hidden="true"></i> Confirmar recebimento de {{ valor_receber|brl }}
+    </button>
+  </form>
+  <p class="form-text mb-0 mt-2">Registra um pagamento feito fora do site. O RachaApp não transfere dinheiro.</p>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="titulo-consumo">
+  <h2 id="titulo-consumo">O que {{ 'você consumiu' if pessoa.id == current_user.id else pessoa.first_name ~ ' consumiu' }}</h2>
+  {% if consumo %}
+    <div class="table-responsive">
+      <table class="table tabela-valores mb-0">
+        <thead><tr><th scope="col">Item</th><th scope="col">Pago por</th><th scope="col">Valor do item</th><th scope="col">Cota</th></tr></thead>
+        <tbody>
+          {% for linha in consumo %}
+            <tr>
+              <td>{{ linha.item_name }}</td>
+              <td>{{ linha.payer.name }}</td>
+              <td>{{ linha.total_cents|brl }}</td>
+              <td class="money">{{ linha.share_cents|brl }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty_state("Nada consumido", "Esta pessoa não divide nenhum item deste racha.", icone="bi-bag") }}
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="titulo-pagos">
+  <h2 id="titulo-pagos">O que {{ 'você pagou' if pessoa.id == current_user.id else pessoa.first_name ~ ' pagou' }}</h2>
+  {% if pagos %}
+    <ul class="list-rows">
+      {% for item in pagos %}
+        <li class="list-row list-row-static">
+          <span class="list-row-main"><span class="list-row-title">{{ item.name }}</span></span>
+          <span class="money">{{ item.total_cents|brl }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state("Nenhum item pago", "Esta pessoa ainda não pagou itens neste racha.", icone="bi-wallet2") }}
+  {% endif %}
+</section>
+{% endblock %}

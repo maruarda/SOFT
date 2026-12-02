@@ -1,0 +1,12 @@
+{% extends "base_publico.html" %}
+{% block title %}Bem-vindo{% endblock %}
+{% block content %}
+<div class="public-card">
+  <h1>Bem-vindo ao {{ app_name }}</h1>
+  <p class="text-muted-app">Organize as despesas de viagens, churrascos e encontros com seus amigos. O {{ app_name }} não movimenta dinheiro: ele registra quem pagou, quem deve e os acertos feitos por fora.</p>
+  <div class="d-grid gap-2 d-sm-flex mt-4">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('auth.entrar') }}">Entrar</a>
+    <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.cadastro') }}">Criar conta</a>
+  </div>
+</div>
+{% endblock %}

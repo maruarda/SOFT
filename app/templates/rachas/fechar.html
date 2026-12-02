@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Fechar racha · {{ racha.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">{{ racha.name }}</a></p>
+    <h1>Fechar racha</h1>
+  </div>
+</div>
+
+<section class="panel form-panel" aria-labelledby="titulo-confirma">
+  <h2 id="titulo-confirma">Fechar “{{ racha.name }}”?</h2>
+  <ul>
+    <li>Ninguém poderá lançar, editar ou excluir itens.</li>
+    <li>Todos continuam vendo o racha, os itens e os saldos.</li>
+    <li>Recebimentos pendentes ainda podem ser confirmados.</li>
+    <li>Não há como reabrir nesta versão.</li>
+  </ul>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-lock" aria-hidden="true"></i> Fechar racha</button>
+      <a class="btn btn-outline-primary" href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+# ------------------------------------------------------------
+# RachaApp Web — arquivos que NÃO devem ir para o Git
+# O repositório de entrega contém só o necessário para instalar,
+# rodar e testar o projeto: app/, migrations/, tests/, tools/,
+# deploy/, wsgi.py, requirements*.txt, pyproject.toml, README.md
+# e .env.example.
+# ------------------------------------------------------------
+
+# Segredos e configuração local (SE09). Só o .env.example é versionado.
+.env
+.env.*
+!.env.example
+
+# Banco de dados e dados locais (contas, logs de segurança, uploads)
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.log
+logs/
+
+# Ambiente virtual Python
+.venv/
+venv/
+env/
+
+# Cache e build do Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Testes, cobertura e lint
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ------------------------------------------------------------
+# Ferramentas de IA / agentes (não fazem parte do projeto)
+# ------------------------------------------------------------
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+.agents/
+.aider*
+.aider-desk/
+skills-lock.json
+
+# ------------------------------------------------------------
+# Material de outras disciplinas, estudo e rascunhos
+# ------------------------------------------------------------
+Seminario/
+p2/
+ideias/
+telas/
+tasks/
+migrations/
+
+# Documentação de trabalho (specs, planos, diagramas) e
+# documentos/entregas da disciplina ODAW
+docs/
+main.tex
+*.pdf
+img*.png
+
+# Compactados (ex.: docs.zip, material.zip)
+*.zip
+
+# Saídas do LaTeX
+*.aux
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

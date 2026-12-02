@@ -1,0 +1,47 @@
+/* RachaApp Web — ajustes específicos de página
+   Regras que só valem para uma página (painel, formulários, erro).
+   Ordem de carregamento: CSS_FILES em app/ui_config.py. Guia: docs/guia.md. */
+
+/* Painel: cartão de perfil na coluna direita */
+.rail-profile { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.rail-profile-name { margin: .75rem 0 0; font-size: 1.1rem; font-weight: 600; }
+
+/* Formulários em painel */
+.form-panel { max-width: 640px; }
+.search-form { max-width: 520px; }
+
+/* Página de erro */
+.error-page { max-width: 560px; }
+
+/* Detalhe do racha: total e ação no cabeçalho */
+.racha-header-side { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.racha-total { display: flex; flex-direction: column; margin: 0; text-align: right; }
+.racha-total span { color: var(--text-muted); font-size: .8rem; font-weight: 600; }
+.racha-total strong { font-size: 1.35rem; }
+
+/* Formulário de item: formulário + explicação lado a lado */
+.item-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+.item-layout .panel { margin-bottom: 0; }
+
+/* Página do membro: resumo de valores e confirmação */
+.membro-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+.membro-resumo div { padding: 12px 14px; background: var(--surface-muted); border-radius: var(--radius-sm); }
+.membro-resumo dt { color: var(--text-muted); font-size: .8rem; font-weight: 600; }
+.membro-resumo dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.confirmar-panel { border-color: var(--credit); }
+.tabela-valores td:last-child, .tabela-valores th:last-child { text-align: right; }
+
+/* Detalhe do racha: ações do dono e de cada item */
+.owner-actions, .item-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* Formulário de item: prévia do rateio */
+.previa-rateio { margin-bottom: 1rem; padding: 12px; background: var(--surface-muted); border-radius: var(--radius-sm); }
+
+/* Perfil */
+.profile-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.profile-hero h1 { margin: 0; }
+.perfil-listas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.perfil-listas .panel { margin-bottom: 0; }
+
+/* Painel: gráfico gerado no servidor */
+.chart-img { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }

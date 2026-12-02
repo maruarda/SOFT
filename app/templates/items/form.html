@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "components/forms.html" import field, error_summary %}
+{% from "components/ui.html" import avatar with context %}
+{% set editando = item is not none %}
+{% block title %}{{ 'Editar item' if editando else 'Novo item' }} · {{ racha.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">{{ racha.name }}</a></p>
+    <h1>{{ 'Editar item' if editando else 'Novo item' }}</h1>
+    <p class="text-muted-app mb-0">
+      {% if editando %}Altere nome, valor ou quem divide. Cotas e saldos são recalculados ao salvar.
+      {% else %}Registre uma despesa paga por alguém e marque quem divide.{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="item-layout">
+  <section class="panel" aria-labelledby="titulo-form">
+    <h2 id="titulo-form" class="visually-hidden">Dados do item</h2>
+    {{ error_summary(form) }}
+    <form method="post" novalidate id="form-item">
+      {{ form.hidden_tag() }}
+      {{ field(form.name, autofocus=not form.errors, help="Ex.: Carne, Bebidas, Gasolina.") }}
+      {{ field(form.valor, inputmode="decimal", autocomplete="off", help="Use vírgula para os centavos, sem ponto de milhar. Ex.: 100,00") }}
+
+      {% if editando %}
+        <div class="mb-3">
+          <span class="form-label d-block">Quem pagou</span>
+          <span class="d-inline-flex align-items-center gap-2">{{ avatar(item.payer, "sm") }} {{ item.payer.name }}</span>
+          <div class="form-text">O pagador não pode ser alterado. Para trocar, exclua o item e lance de novo.</div>
+        </div>
+      {% else %}
+        <div class="mb-3">
+          {{ form.payer_id.label(class_="form-label") }}
+          {{ form.payer_id(class_="form-select" ~ (" is-invalid" if form.payer_id.errors else "")) }}
+          {% if form.payer_id.errors %}<div class="invalid-feedback">{{ form.payer_id.errors|join(" ") }}</div>{% endif %}
+          <div class="form-text">Quem pagou pode ou não estar entre os que dividem.</div>
+        </div>
+      {% endif %}
+
+      <fieldset class="mb-3" {% if form.participants.errors %}aria-describedby="participantes-erro"{% endif %}>
+        <legend class="form-label">{{ form.participants.label.text }}</legend>
+        <ul class="people-checks">
+          {% for opcao in form.participants %}
+            {% set pessoa = opcoes_por_id[opcao.data] %}
+            <li>
+              {{ opcao(class_="form-check-input", data_nome=pessoa.user.name) }}
+              <label for="{{ opcao.id }}">
+                {{ avatar(pessoa.user, "sm") }}
+                <span>{{ pessoa.user.name }}</span>
+                {% if pessoa.novo %}<span class="saldo-label saldo-neutral">novo no racha</span>{% endif %}
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+        {% if form.participants.errors %}<div id="participantes-erro" class="text-danger-app small">{{ form.participants.errors|join(" ") }}</div>{% endif %}
+      </fieldset>
+
+      {% if ha_novos %}
+        <div class="alert alert-info" role="note">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          Pessoas marcadas como <strong>novo no racha</strong> que você escolher como pagador ou participante
+          passarão a ver este racha, seus itens e saldos.
+        </div>
+      {% endif %}
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">{{ 'Salvar alterações' if editando else 'Lançar item' }}</button>
+        <a class="btn btn-outline-primary" href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="panel" aria-labelledby="titulo-regra">
+    <h2 id="titulo-regra">Como a divisão funciona</h2>
+    {# Prévia preenchida por static/js/rateio.js; sem JavaScript, fica só a explicação. #}
+    <div id="previa-rateio" class="previa-rateio" aria-live="polite" hidden>
+      <h3 class="h6">Prévia</h3>
+      <ul id="previa-lista" class="list-rows"></ul>
+      <p id="previa-aviso" class="small text-muted-app mb-0"></p>
+    </div>
+    <ul class="mb-0 text-muted-app">
+      <li>O valor é dividido igualmente entre as pessoas marcadas.</li>
+      <li>Se a conta não fechar nos centavos, a sobra vai, um centavo por vez, para quem se cadastrou primeiro.</li>
+      <li>Ex.: R$ 100,00 para 3 pessoas → R$ 33,34 + R$ 33,33 + R$ 33,33.</li>
+      <li>A prévia é só uma ajuda: o cálculo oficial é refeito no servidor ao salvar.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/rateio.js') }}"></script>
+{% endblock %}

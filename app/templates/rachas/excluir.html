@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "components/forms.html" import error_summary %}
+{% block title %}Excluir racha · {{ racha.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">{{ racha.name }}</a></p>
+    <h1>Excluir racha</h1>
+  </div>
+</div>
+
+<section class="panel form-panel" aria-labelledby="titulo-confirma">
+  <h2 id="titulo-confirma">Isso apagará tudo</h2>
+  <p>Excluir “{{ racha.name }}” remove definitivamente, para todas as pessoas:</p>
+  <ul>
+    <li>{{ contagem.itens }} item{{ 'ns' if contagem.itens != 1 }} e suas cotas;</li>
+    <li>a participação de {{ contagem.membros }} pessoa{{ 's' if contagem.membros != 1 }};</li>
+    <li>{{ contagem.acertos }} recebimento{{ 's' if contagem.acertos != 1 }} confirmado{{ 's' if contagem.acertos != 1 }}.</li>
+  </ul>
+  <p class="text-danger-app fw-semibold">Não é possível desfazer. Se só quer impedir novos itens, feche o racha em vez de excluir.</p>
+
+  {{ error_summary(form) }}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-check mb-3">
+      {{ form.entendo(class_="form-check-input" ~ (" is-invalid" if form.entendo.errors else "")) }}
+      {{ form.entendo.label(class_="form-check-label") }}
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-danger" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> Excluir definitivamente</button>
+      <a class="btn btn-outline-primary" href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import empty_state, racha_row, filtro_links with context %}
+{% block title %}Meus rachas{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Acompanhe seus grupos</p>
+    <h1>Meus rachas</h1>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('rachas.novo') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Criar racha</a>
+</div>
+
+{{ filtro_links(filtros_racha, filtro, 'rachas.lista', 'status', 'Filtrar rachas') }}
+
+<section class="panel" aria-label="Lista de rachas">
+  {% if rachas %}
+    <ul class="list-rows">
+      {% for resumo in rachas %}{{ racha_row(resumo) }}{% endfor %}
+    </ul>
+  {% elif filtro == "todos" %}
+    {{ empty_state("Você ainda não participa de nenhum racha",
+                   "Crie um racha para começar a lançar despesas com seus amigos.",
+                   url_for('rachas.novo'), "Criar racha", icone="bi-receipt") }}
+  {% else %}
+    {{ empty_state("Nenhum racha " ~ ("aberto" if filtro == "abertos" else "fechado"),
+                   "Troque o filtro para ver os demais.", icone="bi-funnel") }}
+  {% endif %}
+</section>
+{% endblock %}

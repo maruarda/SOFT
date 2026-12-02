@@ -1,0 +1,69 @@
+{% extends "base_root.html" %}
+{% from "components/ui.html" import avatar, flashes with context %}
+
+{% block body_class %}app-body{% endblock %}
+
+{% block body %}
+{% set rail_html = self.rail() | trim %}
+<div class="app-frame{{ ' has-rail' if rail_html }}">
+
+  <header class="app-topbar d-md-none">
+    <a class="brand" href="{{ url_for('main.painel') }}">
+      <img src="{{ url_for('static', filename=logo_file) }}" alt="" width="32" height="32"> {{ app_name }}
+    </a>
+    <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#menu" aria-controls="menu">
+      <i class="bi bi-list" aria-hidden="true"></i> Menu
+    </button>
+  </header>
+
+  <aside class="app-sidebar offcanvas-md offcanvas-start" id="menu" tabindex="-1" aria-label="Menu principal">
+    <div class="offcanvas-header d-md-none">
+      <span class="brand">{{ app_name }}</span>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menu" aria-label="Fechar menu"></button>
+    </div>
+    <div class="offcanvas-body sidebar-body">
+      <a class="brand d-none d-md-flex" href="{{ url_for('main.painel') }}">
+        <img src="{{ url_for('static', filename=logo_file) }}" alt="" width="36" height="36"> {{ app_name }}
+      </a>
+
+      <div class="sidebar-profile">
+        {{ avatar(current_user, "lg") }}
+        <span class="sidebar-profile-name">{{ current_user.name }}</span>
+      </div>
+
+      <nav aria-label="Seções">
+        <ul class="sidebar-nav">
+          {# Itens definidos em app/ui_config.py (MENU). #}
+          {% for item in menu %}
+            {% set ativo = request.endpoint == item.endpoint or request.blueprint in item.blueprints %}
+            <li>
+              <a class="sidebar-link{{ ' active' if ativo }}" href="{{ url_for(item.endpoint) }}" {% if ativo %}aria-current="page"{% endif %}>
+                <i class="bi {{ item.icone }}" aria-hidden="true"></i> {{ item.rotulo }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+
+      <form class="sidebar-logout" method="post" action="{{ url_for('auth.sair') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="sidebar-link" type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Sair</button>
+      </form>
+    </div>
+  </aside>
+
+  <main id="conteudo" class="app-main" tabindex="-1">
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if rail_html %}
+  <aside class="app-rail" aria-label="Resumo pessoal">
+    {{ rail_html }}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block rail %}{% endblock %}

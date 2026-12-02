@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Excluir item · {{ racha.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">{{ racha.name }}</a></p>
+    <h1>Excluir item</h1>
+  </div>
+</div>
+
+<section class="panel form-panel" aria-labelledby="titulo-confirma">
+  <h2 id="titulo-confirma">Excluir “{{ item.name }}”?</h2>
+  <p>
+    O item de <strong class="money">{{ item.total_cents|brl }}</strong>, pago por {{ item.payer.name }},
+    e as cotas de {{ item.shares|length }} pessoa{{ 's' if item.shares|length != 1 }} serão apagados.
+    Os saldos do racha serão recalculados.
+  </p>
+  <p class="text-muted-app small">Quem entrou no racha por causa deste item continua participando.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="d-flex gap-2">
+      <button class="btn btn-danger" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> Excluir item</button>
+      <a class="btn btn-outline-primary" href="{{ url_for('rachas.detalhe', racha_id=racha.id) }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

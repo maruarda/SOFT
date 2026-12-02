@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "components/forms.html" import field, error_summary %}
+{% block title %}Novo racha{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('rachas.lista') }}">Meus rachas</a></p>
+    <h1>Novo racha</h1>
+    <p class="text-muted-app mb-0">Você será o dono do racha. As pessoas entram quando forem escolhidas em um item.</p>
+  </div>
+</div>
+
+<section class="panel form-panel">
+  {{ error_summary(form) }}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.name, autofocus=not form.errors, help="Ex.: Churrasco de sábado, Viagem à praia.") }}
+    {{ field(form.place_name, help="Ex.: Casa da Bia. Pode ficar em branco.") }}
+
+    {# Localização opcional (RA02): botões aparecem só com JavaScript; sem ele, o campo de local basta. #}
+    <div class="mb-3 geo-box">
+      <span class="form-label d-block">Localização no mapa (opcional)</span>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-primary btn-sm" type="button" id="usar-localizacao" hidden>
+          <i class="bi bi-geo-alt" aria-hidden="true"></i> Usar minha localização
+        </button>
+        <button class="btn btn-outline-danger btn-sm" type="button" id="remover-localizacao" hidden>
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Remover localização
+        </button>
+      </div>
+      <p id="status-localizacao" class="form-text mb-0" role="status" aria-live="polite">
+        Só é usada se você pedir, com permissão do navegador, e fica visível apenas para as pessoas do racha.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Criar racha</button>
+      <a class="btn btn-outline-primary" href="{{ url_for('rachas.lista') }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/geo.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import avatar, empty_state, stat_grid with context %}
+{% from "components/forms.html" import field, error_summary %}
+{% block title %}Perfil{% endblock %}
+
+
+
+{% block content %}
+{% macro linhas(lista, vazio_titulo, vazio_texto, sinal) -%}
+  {% if lista %}
+    <ul class="list-rows">
+      {% for linha in lista %}
+        <li>
+          <a class="list-row" href="{{ url_for('settlements.membro', racha_id=linha.racha.id, user_id=linha.outra_pessoa.id) }}">
+            {{ avatar(linha.outra_pessoa, "md") }}
+            <span class="list-row-main">
+              <span class="list-row-title">{{ linha.outra_pessoa.name }}</span>
+              <span class="list-row-meta">{{ linha.racha.name }}</span>
+            </span>
+            <span class="money money-{{ 'credit' if sinal > 0 else 'debit' }}">{{ (linha.amount_cents * sinal)|brl_signed }}</span>
+            <i class="bi bi-chevron-right list-row-arrow" aria-hidden="true"></i>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state(vazio_titulo, vazio_texto, icone="bi-check2-circle") }}
+  {% endif %}
+{%- endmacro %}
+
+<section class="panel profile-hero" aria-labelledby="titulo-perfil">
+  {{ avatar(current_user, "xl") }}
+  <div>
+    <p class="eyebrow">Seu perfil</p>
+    <h1 id="titulo-perfil">{{ current_user.name }}</h1>
+    <p class="text-muted-app mb-0">Seu nome e avatar são o que as pessoas dos seus rachas veem.</p>
+  </div>
+</section>
+
+<section class="panel profile-edit" aria-labelledby="titulo-editar-perfil">
+  <h2 id="titulo-editar-perfil">Editar perfil</h2>
+  {{ error_summary(perfil_form) }}
+  <form method="post" novalidate>
+    {{ perfil_form.hidden_tag() }}
+    {{ field(perfil_form.name, autocomplete="name", autofocus=perfil_form.name.errors) }}
+
+    <fieldset class="avatar-picker mb-4" {% if perfil_form.avatar_id.errors %}aria-describedby="avatar-edicao-erro"{% endif %}>
+      <legend class="form-label">{{ perfil_form.avatar_id.label.text }}</legend>
+      <div class="avatar-grid">
+        {% for opcao in perfil_form.avatar_id %}
+          <div class="avatar-option">
+            {{ opcao(class_="avatar-radio") }}
+            <label for="{{ opcao.id }}">
+              <img src="{{ url_for('static', filename=avatar_file(opcao.data)) }}" alt="" width="56" height="56">
+              <span class="visually-hidden">{{ opcao.label.text }}</span>
+            </label>
+          </div>
+        {% endfor %}
+      </div>
+      {% if perfil_form.avatar_id.errors %}<div id="avatar-edicao-erro" class="text-danger-app small mt-2">{{ perfil_form.avatar_id.errors|join(" ") }}</div>{% endif %}
+    </fieldset>
+
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Salvar perfil</button>
+  </form>
+</section>
+
+{# Cartões montados na rota (main.perfil → stat_cards). #}
+{{ stat_grid(stat_cards) }}
+
+<div class="perfil-listas">
+  <section class="panel" aria-labelledby="titulo-receber">
+    <h2 id="titulo-receber">A receber</h2>
+    {{ linhas(resumo.receber, "Nada a receber", "Ninguém te deve nada nos seus rachas.", 1) }}
+  </section>
+  <section class="panel" aria-labelledby="titulo-pagar">
+    <h2 id="titulo-pagar">A pagar</h2>
+    {{ linhas(resumo.pagar, "Nada a pagar", "Você está em dia em todos os rachas.", -1) }}
+  </section>
+</div>
+<p class="text-muted-app small">Os valores de cada racha são calculados separadamente: crédito num racha não desconta débito em outro.</p>
+
+<form method="post" action="{{ url_for('auth.sair') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-outline-primary" type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Sair da conta</button>
+</form>
+{% endblock %}

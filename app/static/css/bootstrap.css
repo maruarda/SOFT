@@ -1,0 +1,43 @@
+/* RachaApp Web — ligação do tema com o Bootstrap
+   Só var(--...) aqui; NÃO coloque cores. Mude apenas se um componente do Bootstrap aparecer com a cor padrão.
+   Ordem de carregamento: CSS_FILES em app/ui_config.py. Guia: docs/guia.md. */
+
+:root {
+  --bs-body-font-family: var(--font);
+  --bs-body-bg: var(--canvas);
+  --bs-body-color: var(--text);
+  --bs-secondary-color: var(--text-muted);
+  --bs-border-color: var(--border);
+  --bs-primary: var(--primary);
+  --bs-primary-rgb: var(--primary-rgb);
+  --bs-link-color: var(--primary);
+  --bs-link-color-rgb: var(--primary-rgb);
+  --bs-link-hover-color: var(--primary-hover);
+  --bs-success: var(--credit);
+  --bs-danger: var(--debit);
+  --bs-focus-ring-color: rgba(var(--primary-rgb), .35);
+  --bs-border-radius: var(--radius-sm);
+}
+.btn-primary {
+  --bs-btn-bg: var(--primary); --bs-btn-border-color: var(--primary); --bs-btn-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary-hover); --bs-btn-hover-border-color: var(--primary-hover); --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary-hover); --bs-btn-active-border-color: var(--primary-hover);
+  --bs-btn-disabled-bg: var(--primary); --bs-btn-disabled-border-color: var(--primary);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--primary); --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary); --bs-btn-hover-border-color: var(--primary); --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary-hover); --bs-btn-active-border-color: var(--primary-hover);
+}
+.btn-danger { --bs-btn-bg: var(--debit); --bs-btn-border-color: var(--debit); --bs-btn-hover-bg: var(--debit); --bs-btn-hover-border-color: var(--debit); }
+.form-control, .form-select { border-color: var(--border-strong); border-radius: var(--radius-sm); }
+.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: var(--primary); box-shadow: 0 0 0 .25rem rgba(var(--primary-rgb), .25); }
+.form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+.alert { border-radius: var(--radius-sm); }
+.alert-success { --bs-alert-bg: var(--credit-soft); --bs-alert-color: var(--credit); --bs-alert-border-color: var(--credit-soft); }
+.alert-danger { --bs-alert-bg: var(--debit-soft); --bs-alert-color: var(--debit); --bs-alert-border-color: var(--debit-soft); }
+.alert-info { --bs-alert-bg: var(--primary-soft); --bs-alert-color: var(--primary-hover); --bs-alert-border-color: var(--primary-soft); }
+.alert-warning { --bs-alert-bg: var(--warning-soft); --bs-alert-color: var(--warning); --bs-alert-border-color: var(--warning-soft); }
+.invalid-feedback { color: var(--debit); }
+.form-control.is-invalid { border-color: var(--debit); }
+.btn-outline-danger { --bs-btn-color: var(--debit); --bs-btn-border-color: var(--debit); --bs-btn-hover-bg: var(--debit); --bs-btn-hover-border-color: var(--debit); --bs-btn-hover-color: var(--on-primary); }

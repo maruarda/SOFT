@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import avatar, empty_state, stat_grid, racha_row, person_row with context %}
+{% block title %}Painel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Seu painel</p>
+    <h1>Olá, {{ current_user.first_name }}.</h1>
+    <p class="text-muted-app mb-0">Seus rachas, amigos e valores em um só lugar.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('rachas.novo') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Criar racha</a>
+</div>
+
+{# Cartões montados na rota (main.painel → stat_cards). #}
+{{ stat_grid(stat_cards) }}
+
+<section class="panel" aria-labelledby="titulo-rachas">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Acompanhe seus grupos</p>
+      <h2 id="titulo-rachas">Meus rachas</h2>
+    </div>
+    {% if rachas %}<a class="panel-link" href="{{ url_for('rachas.lista') }}">Ver todos <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endif %}
+  </div>
+  {% if rachas %}
+    <ul class="list-rows">
+      {% for resumo in rachas %}{{ racha_row(resumo) }}{% endfor %}
+    </ul>
+  {% else %}
+    {{ empty_state("Você ainda não participa de nenhum racha",
+                   "Crie um racha para começar a lançar despesas com seus amigos.",
+                   url_for('rachas.novo'), "Criar racha", icone="bi-receipt") }}
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block rail %}
+<section class="panel rail-profile" aria-labelledby="titulo-perfil">
+  <h2 id="titulo-perfil" class="visually-hidden">Meu perfil</h2>
+  {{ avatar(current_user, "xl") }}
+  <p class="rail-profile-name">{{ current_user.name }}</p>
+</section>
+<section class="panel" aria-labelledby="titulo-grafico">
+  <h2 id="titulo-grafico">A receber × A pagar</h2>
+  {% if resumo.to_receive_cents or resumo.to_pay_cents %}
+    <figure class="mb-0">
+      <img class="chart-img" src="{{ url_for('main.grafico_resumo') }}" width="420" height="190"
+           alt="Gráfico de barras: a receber {{ resumo.to_receive_cents|brl }}; a pagar {{ resumo.to_pay_cents|brl }}.">
+      <figcaption class="small text-muted-app mt-2">
+        A receber <strong>{{ resumo.to_receive_cents|brl }}</strong> · a pagar <strong>{{ resumo.to_pay_cents|brl }}</strong>
+        · <a href="{{ url_for('main.perfil') }}">ver detalhes</a>
+      </figcaption>
+    </figure>
+  {% else %}
+    {{ empty_state("Tudo em dia", "Sem valores a receber ou a pagar nos seus rachas.", icone="bi-check2-circle") }}
+  {% endif %}
+</section>
+<section class="panel" aria-labelledby="titulo-amigos">
+  <div class="panel-header">
+    <h2 id="titulo-amigos">Amigos</h2>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('friends.index') }}" aria-label="Buscar ou adicionar amigo">
+      <i class="bi bi-person-plus" aria-hidden="true"></i>
+    </a>
+  </div>
+  {% if amigos %}
+    <ul class="list-rows">
+      {% for amigo in amigos %}{{ person_row(amigo) }}{% endfor %}
+    </ul>
+    {% if total_amigos > amigos|length %}
+      <a class="panel-link" href="{{ url_for('friends.index') }}">Ver todos os {{ total_amigos }} amigos</a>
+    {% endif %}
+  {% else %}
+    {{ empty_state("Nenhum amigo ainda", "Adicione amigos para dividir despesas com eles.",
+                   url_for('friends.index'), "Buscar amigo", icone="bi-people") }}
+  {% endif %}
+</section>
+{% endblock %}

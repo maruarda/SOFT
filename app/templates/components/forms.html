@@ -1,0 +1,32 @@
+{# Campos de formulário acessíveis (UI02). Atributos ausentes viram False (o WTForms os omite). #}
+
+{% macro field(f, help=None, autocomplete=None, inputmode=None, autofocus=False) -%}
+  {%- set descr = [] -%}
+  {%- if help %}{% set _ = descr.append(f.id ~ '-ajuda') %}{% endif -%}
+  {%- if f.errors %}{% set _ = descr.append(f.id ~ '-erro') %}{% endif -%}
+  {%- set attrs = {"class_": "form-control" ~ (" is-invalid" if f.errors else "")} -%}
+  {%- if autocomplete %}{% set _ = attrs.update({"autocomplete": autocomplete}) %}{% endif -%}
+  {%- if inputmode %}{% set _ = attrs.update({"inputmode": inputmode}) %}{% endif -%}
+  {%- if autofocus or f.errors %}{% set _ = attrs.update({"autofocus": True}) %}{% endif -%}
+  {%- if descr %}{% set _ = attrs.update({"aria-describedby": descr|join(" ")}) %}{% endif -%}
+  {%- if f.errors %}{% set _ = attrs.update({"aria-invalid": "true"}) %}{% endif -%}
+  <div class="mb-3">
+    {{ f.label(class_="form-label") }}
+    {{ f(**attrs) }}
+    {% if help %}<div id="{{ f.id }}-ajuda" class="form-text">{{ help }}</div>{% endif %}
+    {% if f.errors %}<div id="{{ f.id }}-erro" class="invalid-feedback">{{ f.errors|join(" ") }}</div>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro error_summary(form) -%}
+  {%- set campos = [] -%}
+  {%- for f in form if f.errors and f.type not in ['CSRFTokenField', 'HiddenField'] %}{% set _ = campos.append(f) %}{% endfor -%}
+  {% if campos %}
+    <div class="alert alert-danger" role="alert">
+      <p class="mb-1 fw-semibold">Corrija os campos abaixo:</p>
+      <ul class="mb-0">
+        {% for f in campos %}<li><a class="alert-link" href="#{{ f.id }}">{{ f.label.text }}</a>: {{ f.errors|join(" ") }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+{%- endmacro %}

@@ -1,0 +1,44 @@
+/* RachaApp Web — layout (POSICIONAMENTO)
+   Moldura em 3 zonas, menu lateral, coluna direita, cabeçalho de página e páginas públicas.
+   Ordem de carregamento: CSS_FILES em app/ui_config.py. Guia: docs/guia.md. */
+
+/* Moldura em 3 zonas (SPEC-interface.md) */
+.app-frame {
+  display: grid; grid-template-columns: 248px minmax(0, 1fr);
+  min-height: calc(100dvh - 48px); margin: 24px; overflow: hidden;
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+}
+.app-frame.has-rail { grid-template-columns: 248px minmax(0, 1fr) 300px; }
+.app-sidebar { background: var(--surface-muted); border-right: 1px solid var(--border); }
+.app-sidebar .sidebar-body { display: flex; flex-direction: column; flex-grow: 1; gap: 1.5rem; height: 100%; padding: 28px 18px 20px; }
+.sidebar-profile { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1rem; background: var(--surface); border-radius: var(--radius-md); text-align: center; }
+.sidebar-profile-name { font-weight: 600; }
+.sidebar-nav { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+.sidebar-link {
+  display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 44px; padding: .55rem .9rem;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted);
+  font-weight: 600; text-align: left; text-decoration: none;
+}
+.sidebar-link:hover { background: var(--primary-soft); color: var(--text); }
+.sidebar-link.active { background: var(--primary-soft); color: var(--primary); }
+.sidebar-link .bi { font-size: 1.1rem; }
+.sidebar-logout { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
+.app-main { min-width: 0; padding: 32px; }
+.app-main:focus { outline: none; }
+.app-rail { display: flex; flex-direction: column; gap: 1.25rem; padding: 32px 24px; background: var(--surface-muted); border-left: 1px solid var(--border); }
+.app-topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+
+/* Cabeçalho de página */
+.page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-header h1 { margin: 0; }
+
+/* Páginas públicas (login, cadastro, início) */
+.public-frame { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; min-height: calc(100dvh - 48px); margin: 24px; overflow: hidden; border-radius: var(--radius-lg); box-shadow: var(--shadow); background: var(--surface); }
+.public-hero { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 40px; background: var(--primary); color: var(--on-primary); }
+.public-hero-title { color: var(--on-primary); font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.public-hero-avatars { display: flex; }
+.public-hero-avatars img { margin-right: -10px; border: 3px solid var(--primary); border-radius: 50%; background: var(--surface); }
+.public-main { display: flex; flex-direction: column; justify-content: center; padding: 40px; }
+.public-main:focus { outline: none; }
+.public-card { width: 100%; max-width: 440px; margin: 0 auto; }
+.public-card-wide { max-width: 640px; }

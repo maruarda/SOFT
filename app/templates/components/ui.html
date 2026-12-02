@@ -1,0 +1,136 @@
+{# Componentes visuais reutilizáveis (SPEC-interface.md, seção Componentes).
+   Textos, ícones e classes vêm de app/ui_config.py (injetados pelo context_processor). #}
+
+{% macro avatar(user, size="md", decorative=True) -%}
+  <img class="avatar avatar-{{ size }}"
+       src="{{ url_for('static', filename=avatar_file(user.avatar_id)) }}"
+       alt="{{ '' if decorative else 'Avatar de ' ~ user.name }}" width="40" height="40">
+{%- endmacro %}
+
+{% macro money(cents, signed=True) -%}
+  <span class="money {{ ('money-' ~ ('credit' if cents > 0 else 'debit' if cents < 0 else 'neutral')) if signed else 'money-neutral' }}">
+    {{- cents|brl_signed if signed else cents|brl -}}
+  </span>
+{%- endmacro %}
+
+{% macro saldo_label(cents) -%}
+  {%- set estado = estado_saldo(cents) -%}
+  <span class="saldo-label {{ estado.classe }}"><i class="bi {{ estado.icone }}" aria-hidden="true"></i> {{ estado.rotulo }}</span>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+  {%- set info = status_info(status) -%}
+  <span class="status-badge {{ info.classe }}"><i class="bi {{ info.icone }}" aria-hidden="true"></i> {{ info.rotulo }}</span>
+{%- endmacro %}
+
+{# Um cartão montado na rota por ui_config.stat_card(...). #}
+{% macro stat_card(card) -%}
+  <div class="stat-card">
+    <span class="stat-icon stat-icon-{{ card.tom }}" aria-hidden="true"><i class="bi {{ card.icone }}"></i></span>
+    <div>
+      <p class="stat-title">{{ card.titulo }}</p>
+      <p class="stat-value">{{ card.valor }}</p>
+      {% if card.legenda %}<p class="stat-caption">{{ card.legenda }}</p>{% endif %}
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro stat_grid(cards) -%}
+  {% if cards %}
+    <div class="stat-grid">
+      {% for card in cards %}{{ stat_card(card) }}{% endfor %}
+    </div>
+  {% endif %}
+{%- endmacro %}
+
+{# Filtro por GET que mantém a opção escolhida marcada (padrão do Seminario). #}
+{% macro filtro_links(opcoes, selecionado, endpoint, parametro, rotulo_nav) -%}
+  <nav aria-label="{{ rotulo_nav }}">
+    <ul class="nav nav-pills filter-pills mb-3">
+      {% for opcao in opcoes %}
+        {% set ativo = opcao.chave == selecionado %}
+        <li class="nav-item">
+          <a class="nav-link{{ ' active' if ativo }}" href="{{ url_for(endpoint, **{parametro: opcao.chave}) }}"
+             {% if ativo %}aria-current="page"{% endif %}>{{ opcao.rotulo }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{%- endmacro %}
+
+{# Abas por GET (?aba=), também funcionam sem JavaScript. #}
+{% macro abas(opcoes, selecionada, endpoint, rotulo_nav) -%}
+  <nav aria-label="{{ rotulo_nav }}">
+    <ul class="nav nav-tabs racha-tabs">
+      {% for opcao in opcoes %}
+        {% set ativa = opcao.chave == selecionada %}
+        <li class="nav-item">
+          <a class="nav-link{{ ' active' if ativa }}" href="{{ url_for(endpoint, aba=opcao.chave, **kwargs) }}"
+             {% if ativa %}aria-current="page"{% endif %}>
+            <i class="bi {{ opcao.icone }}" aria-hidden="true"></i> {{ opcao.rotulo }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+{%- endmacro %}
+
+{# Campo de busca por GET que mantém o termo digitado. #}
+{% macro campo_busca(endpoint, valor, rotulo, ajuda, minimo=3, maximo=50) -%}
+  <form class="search-form" method="get" action="{{ url_for(endpoint) }}" role="search">
+    <label class="form-label" for="q">{{ rotulo }}</label>
+    <div class="input-group">
+      <input class="form-control" id="q" name="q" type="search" value="{{ valor }}" minlength="{{ minimo }}"
+             maxlength="{{ maximo }}" autocomplete="off" aria-describedby="q-ajuda">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+    </div>
+    <div id="q-ajuda" class="form-text">{{ ajuda }}</div>
+  </form>
+{%- endmacro %}
+
+{% macro empty_state(titulo, texto, acao_url=None, acao_texto=None, icone="bi-inbox") -%}
+  <div class="empty-state">
+    <span class="empty-icon" aria-hidden="true"><i class="bi {{ icone }}"></i></span>
+    <p class="empty-title">{{ titulo }}</p>
+    <p class="empty-text">{{ texto }}</p>
+    {% if acao_url %}<a class="btn btn-primary" href="{{ acao_url }}">{{ acao_texto }}</a>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro flashes() -%}
+  {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% for categoria, mensagem in mensagens %}
+      <div class="alert alert-{{ categoria if categoria in ['success', 'danger', 'info', 'warning'] else 'info' }} alert-dismissible fade show"
+           role="{{ 'alert' if categoria == 'danger' else 'status' }}">
+        {{ mensagem }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar mensagem"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+{%- endmacro %}
+
+{% macro racha_row(resumo) -%}
+  {%- set r = resumo.racha -%}
+  <li>
+    <a class="list-row" href="{{ url_for('rachas.detalhe', racha_id=r.id) }}">
+      <span class="list-row-badge" aria-hidden="true">{{ r.initials }}</span>
+      <span class="list-row-main">
+        <span class="list-row-title">{{ r.name }}</span>
+        <span class="list-row-meta">{{ r.place_name or 'Sem local' }} · {{ resumo.member_count }} participante{{ 's' if resumo.member_count != 1 }}</span>
+      </span>
+      {{ status_badge(r.status) }}
+      <i class="bi bi-chevron-right list-row-arrow" aria-hidden="true"></i>
+    </a>
+  </li>
+{%- endmacro %}
+
+{% macro person_row(user, meta=None) -%}
+  <li class="list-row list-row-static">
+    {{ avatar(user, "md") }}
+    <span class="list-row-main">
+      <span class="list-row-title">{{ user.name }}</span>
+      {% if meta %}<span class="list-row-meta">{{ meta }}</span>{% endif %}
+    </span>
+    {{ caller() if caller }}
+  </li>
+{%- endmacro %}

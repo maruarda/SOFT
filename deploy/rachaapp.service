@@ -1,0 +1,34 @@
+# Serviço systemd do RachaApp Web (Gunicorn). Copiar para /etc/systemd/system/rachaapp.service.
+# Passo a passo em docs/implantacao.md.
+
+[Unit]
+Description=RachaApp Web (Gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=rachaapp
+Group=rachaapp
+WorkingDirectory=/srv/rachaapp
+# O .env (SECRET_KEY, FLASK_CONFIG=production, TRUST_PROXY=1) é lido pela própria aplicação.
+Environment=MPLCONFIGDIR=/srv/rachaapp/instance/.matplotlib
+# Só escuta na própria máquina: quem fala com a internet é o nginx (HTTPS).
+ExecStart=/srv/rachaapp/.venv/bin/gunicorn --bind 127.0.0.1:8000 --workers 1 --threads 4 --timeout 30 --access-logfile - wsgi:app
+Restart=on-failure
+RestartSec=3
+
+# Isolamento: o processo só pode gravar em instance/ (banco e logs).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/rachaapp/instance
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

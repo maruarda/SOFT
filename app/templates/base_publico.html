@@ -1,0 +1,27 @@
+{% extends "base_root.html" %}
+{% from "components/ui.html" import flashes with context %}
+
+{% block body_class %}app-body public-body{% endblock %}
+
+{% block body %}
+<div class="public-frame">
+  <section class="public-hero" aria-label="Sobre o {{ app_name }}">
+    <a class="brand brand-inverse" href="{{ url_for('main.inicio') }}">
+      <img src="{{ url_for('static', filename=logo_file) }}" alt="" width="40" height="40"> {{ app_name }}
+    </a>
+    <div class="public-hero-text">
+      <h2 class="public-hero-title">Dividir a conta sem dividir a amizade.</h2>
+      <p>Registre quem pagou o quê, veja quanto cada um deve e marque os acertos feitos fora do site.</p>
+    </div>
+    <div class="public-hero-avatars" aria-hidden="true">
+      {% for n in hero_avatars %}
+        <img src="{{ url_for('static', filename=avatar_file(n)) }}" alt="" width="48" height="48">
+      {% endfor %}
+    </div>
+  </section>
+  <main id="conteudo" class="public-main" tabindex="-1">
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

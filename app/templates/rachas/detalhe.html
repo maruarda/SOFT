@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "components/ui.html" import avatar, empty_state, status_badge, abas, money, saldo_label with context %}
+{% block title %}{{ racha.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('rachas.lista') }}">Meus rachas</a></p>
+    <h1>{{ racha.name }}</h1>
+    <p class="text-muted-app mb-0">
+      <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ racha.place_name or 'Sem local' }}
+      {% if racha.has_location %}· <a href="{{ racha.map_url }}" target="_blank" rel="noopener noreferrer">ver no mapa<span class="visually-hidden"> (abre o OpenStreetMap em nova aba)</span></a>{% endif %}
+      · {{ status_badge(racha.status) }}
+      {% if sou_dono %}· Você é o dono{% else %}· Dono: {{ racha.owner.name }}{% endif %}
+    </p>
+  </div>
+  <div class="racha-header-side">
+    <p class="racha-total"><span>Total do racha</span> <strong class="money">{{ total_cents|brl }}</strong></p>
+    <p class="racha-total"><span>Seu saldo</span> <strong>{{ money(meu_saldo) }}</strong></p>
+    {% if racha.is_open %}
+      <a class="btn btn-primary" href="{{ url_for('items.novo', racha_id=racha.id) }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo item</a>
+    {% endif %}
+    {% if sou_dono %}
+      <div class="owner-actions" role="group" aria-label="Ações do dono">
+        {% if racha.is_open %}
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('rachas.fechar', racha_id=racha.id) }}"><i class="bi bi-lock" aria-hidden="true"></i> Fechar racha</a>
+        {% endif %}
+        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('rachas.excluir', racha_id=racha.id) }}"><i class="bi bi-trash" aria-hidden="true"></i> Excluir racha</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if not racha.is_open %}
+  <div class="alert alert-warning" role="status">
+    <i class="bi bi-lock" aria-hidden="true"></i> Este racha está fechado: os itens não podem mais ser alterados, mas os recebimentos ainda podem ser confirmados.
+  </div>
+{% endif %}
+
+{% if racha.is_open and itens_bloqueados %}
+  <div class="alert alert-info" role="status">
+    <i class="bi bi-shield-lock" aria-hidden="true"></i> Já há recebimento confirmado neste racha, por isso os itens existentes não podem mais ser editados nem excluídos. Novos itens continuam permitidos.
+  </div>
+{% endif %}
+
+{{ abas(abas_racha, aba, 'rachas.detalhe', 'Seções do racha', racha_id=racha.id) }}
+
+<section class="panel panel-tab" aria-label="{{ 'Itens' if aba == 'itens' else 'Saldos' }}">
+  {% if aba == 'itens' %}
+    {% if itens %}
+      {# Lista preparada em item_service.list_items; o template só percorre. #}
+      <ul class="list-rows">
+        {% for item in itens %}
+          <li class="list-row list-row-static">
+            {{ avatar(item.payer, "md") }}
+            <span class="list-row-main">
+              <span class="list-row-title">{{ item.name }}</span>
+              <span class="list-row-meta">Pago por {{ item.payer.name }} · dividido por {{ item.participant_count }} pessoa{{ 's' if item.participant_count != 1 }}</span>
+            </span>
+            <span class="money">{{ item.total_cents|brl }}</span>
+            {% if not motivo_bloqueio %}
+              <span class="item-actions">
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('items.editar', racha_id=racha.id, item_id=item.id) }}">
+                  <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden-sm"> Editar</span><span class="visually-hidden"> {{ item.name }}</span>
+                </a>
+                <a class="btn btn-outline-danger btn-sm" href="{{ url_for('items.excluir', racha_id=racha.id, item_id=item.id) }}">
+                  <i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden-sm"> Excluir</span><span class="visually-hidden"> {{ item.name }}</span>
+                </a>
+              </span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif racha.is_open %}
+      {{ empty_state("Nenhum item lançado", "Lance a primeira despesa paga por alguém do racha.",
+                     url_for('items.novo', racha_id=racha.id), "Novo item", icone="bi-bag") }}
+    {% else %}
+      {{ empty_state("Nenhum item lançado", "Este racha foi fechado sem itens.", icone="bi-bag") }}
+    {% endif %}
+  {% else %}
+    {# Saldos calculados em balance_service; rótulo/ícone/classe de ESTADOS_SALDO (ui_config). #}
+    <h2 class="h6 text-muted-app">Participantes ({{ saldos|length }})</h2>
+    <ul class="list-rows">
+      {% for linha in saldos %}
+        <li>
+          <a class="list-row" href="{{ url_for('settlements.membro', racha_id=racha.id, user_id=linha.user.id) }}">
+            {{ avatar(linha.user, "md") }}
+            <span class="list-row-main">
+              <span class="list-row-title">{{ linha.user.name }}{% if linha.user.id == current_user.id %} (você){% endif %}{% if linha.user.id == racha.owner_id %} · dono{% endif %}</span>
+              <span class="list-row-meta">Pagou {{ linha.paid_cents|brl }} · consumiu {{ linha.consumed_cents|brl }}{% if linha.sent_cents or linha.received_cents %} · acertos: enviou {{ linha.sent_cents|brl }}, recebeu {{ linha.received_cents|brl }}{% endif %}</span>
+            </span>
+            <span class="saldo-cell">{{ money(linha.balance_cents) }} {{ saldo_label(linha.balance_cents) }}</span>
+            <i class="bi bi-chevron-right list-row-arrow" aria-hidden="true"></i>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="text-muted-app small mb-0 mt-2">Toque numa pessoa para ver o que ela consumiu e, se for o caso, confirmar um recebimento.</p>
+  {% endif %}
+</section>
+{% endblock %}

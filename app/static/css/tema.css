@@ -1,0 +1,50 @@
+/* RachaApp Web — TEMA (cores, fontes, forma)
+   ÚNICO arquivo com códigos de cor e nomes de fonte. Valores PROVISÓRIOS; procure "PERSONALIZAR:".
+   Ordem de carregamento: CSS_FILES em app/ui_config.py. Guia: docs/guia.md. */
+
+/* PERSONALIZAR: FONTES — arquivos em app/static/fonts/. Troque os @font-face e a variável --font. */
+
+@font-face { font-family: "DM Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/dm-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/dm-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/dm-sans-700.woff2") format("woff2"); }
+
+:root {
+  /* PERSONALIZAR: CORES — único lugar com cores do site (templates e componentes usam só var(--...)). */
+
+  /* Base */
+  --canvas: #fdf7eb;
+  --surface: #FFFFFF;
+  --surface-muted: #F6F5F9;
+  --border: #f7efdd;
+  --border-strong: #8A8DA3;
+  --text: #1E2135;
+  --text-muted: #5d7861;
+  --on-primary: #FFFFFF;
+
+  /* Marca */
+  --primary: #457848;
+  --primary-rgb: 69, 78, 120;
+  --primary-hover: #2e5830;
+  --primary-soft: #E6E8F3;
+  --accent: #F2A27E;
+  --accent-soft: #FCEDE5;
+  --lilac-soft: #EFE3F8;
+  --mint-soft: #DFF3EE;
+  --sky-soft: #E1EEFB;
+
+  /* Significado financeiro */
+  --credit: #18794E;
+  --credit-soft: #E3F4EB;
+  --debit: #B42318;
+  --debit-soft: #FCE8E6;
+  --warning: #8B5A00;
+  --warning-soft: #FBF1DC;
+
+  /* PERSONALIZAR: FORMA — arredondamento e sombra dos cartões. */
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 24px rgb(30 33 53 / .06);
+  /* PERSONALIZAR: FONTES — o primeiro nome deve bater com o font-family dos @font-face acima. */
+  --font: "DM Sans", system-ui, "Segoe UI", Arial, sans-serif;
+}

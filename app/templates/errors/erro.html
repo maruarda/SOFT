@@ -1,0 +1,10 @@
+{% extends "base.html" if current_user.is_authenticated else "base_publico.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="{{ 'panel' if current_user.is_authenticated else 'public-card' }} error-page">
+  <p class="eyebrow">Erro {{ codigo }}</p>
+  <h1>{{ titulo }}</h1>
+  <p class="text-muted-app">{{ texto }}</p>
+  <a class="btn btn-primary" href="{{ url_for('main.painel') if current_user.is_authenticated else url_for('main.inicio') }}">Voltar ao início</a>
+</div>
+{% endblock %}
